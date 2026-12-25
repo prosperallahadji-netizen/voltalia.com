@@ -1,0 +1,429 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7fb">
+  <meta name="description" content="Consultez les numéros Mobile Money et envoyez une demande de confirmation de paiement.">
+  <title>Paiement Mobile Money</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: #172033;
+      background: #f5f7fb;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      padding: 32px 16px;
+      display: grid;
+      place-items: center;
+      background:
+        radial-gradient(ellipse at 50% 0, rgba(214, 230, 255, .72), transparent 40%),
+        #f5f7fb;
+    }
+
+    button, input { font: inherit; }
+
+    .container {
+      width: min(100%, 440px);
+      padding: 30px;
+      border: 1px solid #e8ebf2;
+      border-radius: 22px;
+      background: #fff;
+      box-shadow: 0 18px 55px rgba(27, 44, 77, .09);
+    }
+
+    .brand-mark {
+      width: 48px;
+      height: 48px;
+      margin: 0 auto 16px;
+      display: grid;
+      place-items: center;
+      border-radius: 15px;
+      color: #2457d6;
+      background: #edf3ff;
+    }
+
+    .brand-mark svg { width: 25px; height: 25px; }
+
+    h1, h2 {
+      margin: 0;
+      color: #172033;
+      text-align: center;
+      letter-spacing: -.035em;
+    }
+
+    h1 { font-size: 1.55rem; }
+    h2 { font-size: 1.35rem; }
+
+    .subtitle {
+      margin: 9px 0 24px;
+      color: #68738a;
+      font-size: .94rem;
+      line-height: 1.55;
+      text-align: center;
+    }
+
+    .section-label {
+      margin: 0 0 10px;
+      color: #46516a;
+      font-size: .79rem;
+      font-weight: 750;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+    }
+
+    .method-card {
+      width: 100%;
+      min-height: 82px;
+      margin: 0 0 10px;
+      padding: 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border: 1.5px solid #e5e9f1;
+      border-radius: 14px;
+      background: #fff;
+      color: inherit;
+      text-align: left;
+      cursor: pointer;
+      transition: border-color .16s ease, background .16s ease, transform .16s ease;
+    }
+
+    .method-card:hover { transform: translateY(-1px); border-color: #bdc9df; }
+    .method-select {
+      min-width: 0;
+      flex: 1;
+      padding: 0;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border: 0;
+      background: transparent;
+      color: inherit;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .method-card:focus-within, .btn-copy:focus-visible, .btn-submit:focus-visible, .btn-whatsapp:focus-visible {
+      outline: 3px solid rgba(37, 99, 235, .3);
+      outline-offset: 3px;
+    }
+
+    .method-card.moov.active { border-color: #1673c9; background: #f2f8ff; }
+    .method-card.airtel.active { border-color: #dc2626; background: #fff5f5; }
+
+    .operator-icon {
+      width: 42px;
+      height: 42px;
+      flex: 0 0 42px;
+      display: grid;
+      place-items: center;
+      border-radius: 12px;
+      font-size: .74rem;
+      font-weight: 850;
+      letter-spacing: -.04em;
+    }
+
+    .moov .operator-icon { color: #0867b2; background: #e2f1ff; }
+    .airtel .operator-icon { color: #cf2027; background: #ffebeb; }
+
+    .method-info { min-width: 0; flex: 1; display: grid; gap: 3px; }
+    .method-name { font-size: .94rem; font-weight: 750; }
+    .method-num { color: #6a7488; font-size: .86rem; letter-spacing: .04em; }
+
+    .btn-copy {
+      min-height: 36px;
+      padding: 0 11px;
+      border: 0;
+      border-radius: 9px;
+      background: #eef1f6;
+      color: #38445a;
+      font-size: .78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-copy:hover { background: #e2e7ef; }
+    .btn-copy.copied { color: #087443; background: #e3f7ed; }
+
+    form { margin-top: 20px; padding-top: 20px; border-top: 1px solid #edf0f5; }
+    form[hidden], #confirmation[hidden] { display: none; }
+
+    .selected-method {
+      margin: 0 0 18px;
+      padding: 11px 12px;
+      border-radius: 10px;
+      background: #f6f8fc;
+      color: #536078;
+      font-size: .84rem;
+    }
+
+    .selected-method strong { color: #202b40; }
+
+    label {
+      display: block;
+      margin: 0 0 7px;
+      color: #354057;
+      font-size: .83rem;
+      font-weight: 700;
+    }
+
+    input {
+      width: 100%;
+      min-height: 46px;
+      margin: 0 0 15px;
+      padding: 11px 13px;
+      border: 1px solid #dce1ea;
+      border-radius: 10px;
+      background: #fff;
+      color: #172033;
+      outline: none;
+      transition: border-color .15s, box-shadow .15s;
+    }
+
+    input::placeholder { color: #a0a8b7; }
+    input:focus { border-color: #4b78e6; box-shadow: 0 0 0 3px rgba(75, 120, 230, .12); }
+
+    .btn-submit {
+      width: 100%;
+      min-height: 49px;
+      margin-top: 2px;
+      border: 0;
+      border-radius: 11px;
+      background: #2457d6;
+      color: #fff;
+      font-weight: 750;
+      cursor: pointer;
+      transition: background .15s, transform .15s;
+    }
+
+    .btn-submit:hover { background: #1c49bb; }
+    .btn-submit:active { transform: scale(.99); }
+
+    .fine-print {
+      margin: 14px 0 0;
+      color: #7a8497;
+      font-size: .75rem;
+      line-height: 1.5;
+      text-align: center;
+    }
+
+    #confirmation { padding: 10px 0 0; text-align: center; }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      margin-bottom: 15px;
+      padding: 7px 11px;
+      border-radius: 999px;
+      background: #fff5db;
+      color: #8b5a00;
+      font-size: .78rem;
+      font-weight: 750;
+    }
+
+    .status-dot { width: 7px; height: 7px; border-radius: 50%; background: #e5a500; }
+    #confirmation .subtitle { margin-bottom: 18px; }
+
+    .summary {
+      margin: 0 0 16px;
+      padding: 15px;
+      border: 1px solid #edf0f5;
+      border-radius: 12px;
+      background: #f8f9fc;
+      color: #46516a;
+      font-size: .88rem;
+      line-height: 1.9;
+      text-align: left;
+    }
+
+    .summary strong { color: #263149; }
+
+    .btn-whatsapp {
+      min-height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      padding: 12px;
+      border-radius: 11px;
+      background: #1fae5b;
+      color: white;
+      font-size: .9rem;
+      font-weight: 750;
+      text-decoration: none;
+      transition: background .15s;
+    }
+
+    .btn-whatsapp:hover { background: #188f4a; }
+    .btn-whatsapp svg { width: 19px; height: 19px; }
+
+    @media (max-width: 420px) {
+      body { padding: 18px 12px; }
+      .container { padding: 24px 20px; border-radius: 18px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <section id="step-1" aria-labelledby="page-title">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="4" y="2.75" width="16" height="18.5" rx="3"></rect>
+          <path d="M9 6.5h6M10 17.5h4"></path>
+        </svg>
+      </div>
+      <h1 id="page-title">Paiement Mobile Money</h1>
+      <p class="subtitle">Choisissez votre opérateur, puis renseignez les détails de votre transfert.</p>
+
+      <p class="section-label">1. Choisissez un opérateur</p>
+      <div class="method-card moov" data-method="Moov Money" data-number="90233433">
+        <button type="button" class="method-select" aria-pressed="false">
+          <span class="operator-icon" aria-hidden="true">MOOV</span>
+          <span class="method-info">
+            <span class="method-name">Moov Money</span>
+            <span class="method-num">90 23 34 33</span>
+          </span>
+        </button>
+        <button type="button" class="btn-copy" aria-label="Copier le numéro Moov Money">Copier</button>
+      </div>
+      <div class="method-card airtel" data-method="Airtel Money" data-number="66233433">
+        <button type="button" class="method-select" aria-pressed="false">
+          <span class="operator-icon" aria-hidden="true">airtel</span>
+          <span class="method-info">
+            <span class="method-name">Airtel Money</span>
+            <span class="method-num">66 23 34 33</span>
+          </span>
+        </button>
+        <button type="button" class="btn-copy" aria-label="Copier le numéro Airtel Money">Copier</button>
+      </div>
+
+      <form id="payment-form" hidden>
+        <p class="section-label">2. Détails du transfert</p>
+        <p class="selected-method" id="selected-method"></p>
+
+        <label for="sender">Votre numéro de téléphone (expéditeur)</label>
+        <input id="sender" name="sender" type="tel" autocomplete="tel" placeholder="Ex. : 90 00 00 00" required>
+
+        <label for="amount">Montant envoyé (FCFA)</label>
+        <input id="amount" name="amount" type="number" inputmode="numeric" min="1" step="1" placeholder="Ex. : 5 000" required>
+
+        <label for="txid">ID de transaction (reçu par SMS)</label>
+        <input id="txid" name="txid" type="text" autocomplete="off" maxlength="80" placeholder="Ex. : PP261225..." required>
+
+        <button type="submit" class="btn-submit">Continuer vers la confirmation</button>
+        <p class="fine-print">Cette page ne traite pas les paiements. Votre transfert doit être effectué séparément depuis votre application Mobile Money.</p>
+      </form>
+    </section>
+
+    <section id="confirmation" aria-labelledby="confirmation-title" hidden>
+      <span class="status-badge"><span class="status-dot" aria-hidden="true"></span>En attente de validation</span>
+      <h2 id="confirmation-title" tabindex="-1">Demande préparée</h2>
+      <p class="subtitle">Vérifiez les informations ci-dessous puis envoyez-les sur WhatsApp.</p>
+      <div class="summary" id="summary-box"></div>
+      <a id="wa-link" href="#" target="_blank" rel="noopener noreferrer" class="btn-whatsapp">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M20.2 11.7a8.2 8.2 0 0 1-12.1 7.2L3 20l1.2-4.9a8.2 8.2 0 1 1 16-3.4Z"></path>
+          <path d="M8.5 8.4c.2-.5.4-.5.7-.5h.5c.2 0 .4.1.5.4l.7 1.6c.1.2.1.4 0 .6l-.5.6c-.2.2-.2.4-.1.6.5.9 1.2 1.6 2.1 2.1.2.1.4.1.6-.1l.7-.8c.2-.2.4-.2.6-.1l1.5.7c.3.1.4.3.4.5 0 .3-.2 1.1-.7 1.5-.5.5-1.2.7-2 .5-1.8-.4-3.3-1.5-4.6-2.8-1.1-1.2-1.8-2.6-2-3.6-.2-.6.1-1.2.6-1.7Z"></path>
+        </svg>
+        Envoyer la demande sur WhatsApp
+      </a>
+      <p class="fine-print">La demande n’est pas une preuve de paiement et ne confirme pas la réception des fonds.</p>
+    </section>
+  </main>
+
+  <script>
+    const cards = document.querySelectorAll('.method-card');
+    const form = document.getElementById('payment-form');
+    const selectedMethod = document.getElementById('selected-method');
+    const step = document.getElementById('step-1');
+    const confirmation = document.getElementById('confirmation');
+    const summary = document.getElementById('summary-box');
+    const whatsappLink = document.getElementById('wa-link');
+    let currentMethod = '';
+    let currentNumber = '';
+
+    function selectMethod(card) {
+      currentMethod = card.dataset.method;
+      currentNumber = card.dataset.number;
+      cards.forEach((item) => {
+        const active = item === card;
+        item.classList.toggle('active', active);
+        item.querySelector('.method-select').setAttribute('aria-pressed', String(active));
+      });
+      selectedMethod.replaceChildren(
+        document.createTextNode('Opérateur choisi : '),
+        Object.assign(document.createElement('strong'), { textContent: currentMethod }),
+        document.createTextNode(' · Numéro : ' + currentNumber)
+      );
+      form.hidden = false;
+    }
+
+    async function copyNumber(number, copyControl) {
+      try {
+        await navigator.clipboard.writeText(number);
+        copyControl.textContent = 'Copié !';
+        copyControl.classList.add('copied');
+        window.setTimeout(() => {
+          copyControl.textContent = 'Copier';
+          copyControl.classList.remove('copied');
+        }, 1800);
+      } catch {
+        copyControl.textContent = 'Copie impossible';
+        window.setTimeout(() => { copyControl.textContent = 'Copier'; }, 2200);
+      }
+    }
+
+    cards.forEach((card) => {
+      card.querySelector('.method-select').addEventListener('click', () => selectMethod(card));
+      card.querySelector('.btn-copy').addEventListener('click', (event) => copyNumber(card.dataset.number, event.currentTarget));
+    });
+
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      if (!currentMethod || !form.reportValidity()) return;
+
+      const sender = document.getElementById('sender').value.trim();
+      const amount = document.getElementById('amount').value.trim();
+      const txid = document.getElementById('txid').value.trim();
+      const rows = [
+        ['Opérateur', currentMethod],
+        ['Numéro destinataire', currentNumber],
+        ['Expéditeur', sender],
+        ['Montant', amount + ' FCFA'],
+        ['Référence', txid]
+      ];
+
+      summary.replaceChildren();
+      rows.forEach(([label, value], index) => {
+        if (index > 0) summary.append(document.createElement('br'));
+        const strong = document.createElement('strong');
+        strong.textContent = label + ' : ';
+        summary.append(strong, document.createTextNode(value));
+      });
+
+      const message = `Bonjour, je souhaite faire vérifier un paiement ${currentMethod} de ${amount} FCFA vers le ${currentNumber}.\nExpéditeur : ${sender}\nID de transaction : ${txid}`;
+      whatsappLink.href = `https://wa.me/235${currentNumber}?text=${encodeURIComponent(message)}`;
+      step.hidden = true;
+      confirmation.hidden = false;
+      document.getElementById('confirmation-title').focus({ preventScroll: true });
+    });
+  </script>
+</body>
+</html>
